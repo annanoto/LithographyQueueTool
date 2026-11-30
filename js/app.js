@@ -106,7 +106,7 @@ const inputs = {
   w.value = calc(w.parts.base); w.low = calc(w.parts.low); w.high = calc(w.parts.high);
 })();
 
-/* ---------- Formatting ---------- */
+/* Formatting */
 const fmt = (x, digits = 4) =>
   Number.isFinite(x) ? Number(x.toPrecision(digits)).toString() : "∞";
 const pct = (x, digits = 3) => Number.isFinite(x) ? `${fmt(x * 100, digits)}%` : "∞";
@@ -148,7 +148,7 @@ const PAGES = ["explore", "scenarios", "costs", "data", "check"];
 let base = null;   // the baseline: SMT2020 data as given, the validated hand-calc run
 let state = null;  // slider and cost-box values on the Explore page
 
-/* ---------- Hand calculation (Calculations doc, Litho_FE_98) ---------- */
+/* Hand calculation (Calculations doc, Litho_FE_98) */
 // Values copied from the hand calc, in minutes. get() pulls the matching value from the code's results.
 const HAND_CALC = [
   ["Visit rate, Step 65 (with rework)", "λ<sub>65</sub>", 0.02022241408, "visits/min", r => step(r, 65).lambda],
@@ -175,7 +175,7 @@ const step = (r, n) => r.stepSummary.find(s => s.step === n);
 // The hand calc rounds to about 8 significant figures, so a relative difference under 1e-7 counts as a match.
 const MATCH_TOL = 1e-7;
 
-/* ---------- Chart ---------- */
+/* Chart */
 function niceStep(range) {
   const raw = range / 5, p = 10 ** Math.floor(Math.log10(raw)), n = raw / p;
   return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * p;
@@ -252,7 +252,7 @@ function lineChart(o) {
   </svg>`;
 }
 
-/* ---------- Explore (Module 4): sliders and instant results ---------- */
+/* Explore (Module 4): sliders and instant results */
 function defaults() {
   return {
     reworkProb: reworkStep ? reworkStep.reworkProb : 0,
@@ -455,7 +455,7 @@ function safeRenderExplore() {
   catch (err) { $("answer").innerHTML = `<span class="warn-text">These settings can’t be calculated:</span> ${err.message}`; }
 }
 
-/* ---------- Data and Checks (baseline only; sliders don't change these) ---------- */
+/* Data and Checks (baseline only; sliders don't change these) */
 function placeholderItems() {
   const items = [];
   for (const [product, lotTypes] of Object.entries(inputs.products)) {
@@ -528,7 +528,7 @@ function renderData() {
 
 }
 
-/* ---------- Costs (Phase 2: holding cost of the queue) ---------- */
+/* Costs (Phase 2: holding cost of the queue) */
 // Costs follows the Explore settings: WIP in queue from the sliders, holding cost rate from the cost field.
 // The assumptions table always shows the sourced baselines.
 function renderCosts() {
@@ -588,8 +588,7 @@ function renderCosts() {
     </table>`;
 }
 
-/* ---------- Scenarios (Module 3): one comparison table ---------- */
-
+/* Scenarios (Module 3): one comparison table */
 // Scenarios start from the Explore settings (sliders and cost boxes). At the defaults, the
 // current state is the validated hand calculation.
 function renderScenarios() {
@@ -666,7 +665,7 @@ function renderScenarios() {
     `<p class="muted small">Limits: holding cost only, so lost output isn’t counted; operating costs are estimates. <a href="#check">All assumptions</a></p>`;
 }
 
-/* ---------- Validation: sanity checks against theory, and the model's limits (baseline) ---------- */
+/* Validation: sanity checks against theory, and the model's limits (baseline) */
 const LIMITS = [
   "Arrival variability cₐ² = 1 is assumed, not measured. It has a large effect on queue time.",
   "Scheduled PMs are treated as random interruptions; the real PM calendar is not modeled.",
@@ -702,7 +701,7 @@ function renderValidationExtras() {
   $("ov-limits").innerHTML = LIMITS.map(l => `<li>${l}</li>`).join("");
 }
 
-/* ---------- Check against the hand calculation ---------- */
+/* Check against the hand calculation */
 function renderCheck() {
   const rows = HAND_CALC.map(([label, sym, hand, unit, get]) => {
     const site = get(base);
@@ -727,7 +726,7 @@ function renderCheck() {
     WIP in queue (L<sub>q</sub> = λ × W<sub>q</sub> = ${wipFmt(base.Lq)} lots) comes from Little’s Law and isn’t in the hand calc.</p>`;
 }
 
-/* ---------- Pages ---------- */
+/* Pages */
 function showPage() {
   const name = location.hash.slice(1);
   const page = PAGES.includes(name) ? name : "explore";

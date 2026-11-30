@@ -18,13 +18,13 @@ python3 -m http.server 8000      # then open http://localhost:8000
  
 Requires Node.js for the tests and Python 3 for the local server. No install or build step; opening `index.html` directly in a browser also works.
  
-## Status
+## Status: Complete
  
-- **Phase 1, capacity calculations:** done. Effective processing time and variability, utilization, and queue time, running on the Litho_FE_98 data and matching the hand calculation.
-- **Phase 2, financial calculations:** done. Holding cost from Little’s Law (WIP in queue Lq = λ × Wq), payback period, and ROI.
-- **Module 3, scenarios:** done. No change, add a stepper, and cut the rework rate, side by side.
-- **Module 4, interactive inputs:** done. Sliders and cost fields that update every result instantly.
-- **Operating costs:** included. A 6th stepper costs about $1.8M a year to run (maintenance at 4% of price, utilities and staffing); the rework improvement about $10K a year to sustain. Paybacks are net of these.
+- **Phase 1, capacity calculations:** Effective processing time and variability, utilization, and queue time, running on the Litho_FE_98 data and matching the hand calculation.
+- **Phase 2, financial calculations:** Holding cost from Little’s Law (WIP in queue Lq = λ × Wq), payback period, and ROI.
+- **Module 3, scenarios:** No change, add a stepper, and cut the rework rate, side by side.
+- **Module 4, interactive inputs:** Sliders and cost fields that update every result instantly.
+- **Operating costs:** A 6th stepper costs about $1.8M a year to run (maintenance at 4% of price, utilities and staffing); the rework improvement about $10K a year to sustain. Paybacks are net of these.
 ## Vocabulary
  
 One name per concept, used everywhere on the site:

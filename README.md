@@ -44,10 +44,10 @@ A status line under the tabs shows whether the inputs are at the **Baseline** or
  
 ### Explore
 - **Inputs:** sliders for rework rate (0.5%–2%), steppers (1–8), availability (70%–99%), and arrival variability cₐ² (0–3), each with its range at the ends and a tick at the baseline value. Cost fields for the holding cost rate ($/lot-h), an extra stepper ($M), and the rework project ($K).
-- **Decision banner:** a Baseline / What-if / Capacity alert badge and one insight, such as how far utilization is above the 75–90% target band.
+- **Decision banner:** a Baseline / What-if / Capacity alert badge and one insight: how many times longer lots wait than they are processed, and the utilization above which waiting takes longer than processing.
 - **Instrument strip:** utilization, queue time, cycle time, WIP in queue, and holding cost per year.
 - **Payback:** payback for each fix from the current inputs; the fix that pays back sooner is tagged.
-- **Queue time vs. utilization:** the curve for the current inputs, the 75–90% target band, a gold dot for the inputs and a hollow dot for the baseline.
+- **Queue time vs. utilization:** the curve for the current inputs, a shaded region where lots wait longer than they are processed (queue time > effective processing time, 82.7% utilization at the baseline; it moves with variability), a gold dot for the inputs and a hollow dot for the baseline.
 - **Calculation chain:** each equation from arrival rate to WIP in queue, with live values.
 ### Scenarios
 A two-line conclusion and one comparison table: metrics as rows (rework rate, utilization, queue time, WIP in queue, holding cost per year, savings per year, one-time cost, payback), and **No change**, **Add a stepper**, and **Cut rework** as columns, with the change vs. No change under each value. The column that pays back sooner is tagged; hover a payback to see its numbers. Follows the Explore inputs.

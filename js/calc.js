@@ -210,9 +210,8 @@ const Calc = (() => {
     };
   }
 
-  // ---- Phase 2: financial calculations ----
+  // Phase 2: financial calculations
   // fixEconomics and breakEvenWaitCost compare a "before" and an "after" result (Module 3 scenarios).
-
   // Returns a copy of the inputs with scenario or slider settings applied; the original is never changed.
   // Any setting left undefined keeps the data value.
   //   m            number of tools

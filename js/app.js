@@ -121,6 +121,16 @@ const yearsFmt = y => y == null ? "—" : !Number.isFinite(y) ? "Never"
   : y < 1 / 12 ? `${fmt(y * 52.14, 2)} weeks` : y < 1 ? `${fmt(y * 12, 3)} months` : `${fmt(y, 3)} years`;
 const ordinal = n => n + (["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
 const reworkStep = inputs.steps.find(s => s.reworkProb != null);
+// Utilization at which queue time equals effective processing time (Wq = tₑ). Above it, lots wait longer
+// than they are processed. It comes from the VUT equation, so it moves with variability and the number of steppers.
+function waitEqualsProcessUtil(caSq, ceSq, te, m) {
+  let lo = 0.01, hi = 0.9999;
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2;
+    if (Calc.sakasegawaWq(caSq, ceSq, mid, te, m) > te) hi = mid; else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
 // Yearly operating cost of each fix. The stepper's maintenance scales with its price.
 const stepperOpex = price => { const o = inputs.costs.extraStepper.operating; return price == null ? 0 : o.maintenanceRate * price + o.utilities + o.staffing; };
 const projectOpex = () => inputs.costs.reworkProject.annualOperatingCost || 0;
@@ -284,13 +294,12 @@ function renderExplore() {
   let insight;
   if (!cur.stable) {
     insight = `At ${p1(cur.rho)} utilization, ${state.m} stepper${state.m > 1 ? "s" : ""} can’t keep up: the queue grows without limit. Add capacity or raise availability.`;
-  } else if (cur.rho > 0.90) {
-    const at85 = Calc.sakasegawaWq(state.caSq, cur.ceSq, 0.85, cur.te, state.m);
-    insight = `<strong>${(cur.rho * 100 - 90).toFixed(1)} points above</strong> the 75–90% target band: queue time is <strong>${(cur.Wq / at85).toFixed(1)}×</strong> what it would be at 85% utilization.`;
-  } else if (cur.rho >= 0.75) {
-    insight = `Inside the 75–90% target band: lots spend <strong>${Math.round(cur.Wq / cur.cycleTime * 100)}%</strong> of their cycle time here in queue rather than processing.`;
   } else {
-    insight = `Below the 75–90% target band: spare capacity, and lots spend only <strong>${Math.round(cur.Wq / cur.cycleTime * 100)}%</strong> of their cycle time here in queue.`;
+    const ratio = cur.Wq / cur.te;
+    const threshold = waitEqualsProcessUtil(state.caSq, cur.ceSq, cur.te, state.m);
+    insight = ratio >= 1
+      ? `<strong>Lots wait ${ratio.toFixed(1)}× longer than they’re processed.</strong> Above ${p1(threshold)} utilization, waiting takes longer than processing.`
+      : `Lots wait <strong>${ratio.toFixed(1)}×</strong> as long as they’re processed. Waiting would overtake processing above ${p1(threshold)} utilization.`;
   }
   $("answer").innerHTML = `${badge} ${insight}`;
 
@@ -321,7 +330,8 @@ function renderExplore() {
       width: el.clientWidth, xMin: 0.3, xMax: 0.99, yCapAt: 0.95,
       xTicks: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], xTicksNarrow: [0.3, 0.5, 0.7, 0.9], xFmt: x => `${Math.round(x * 100)}%`,
       xLabel: "Utilization ρ", yLabel: "Queue time Wq (h)",
-      zone: { x0: 0.75, x1: 0.90, label: "Target fab operating band (75–90%)", short: "Target 75–90%" },
+      zone: (() => { const t = waitEqualsProcessUtil(state.caSq, cur.ceSq, cur.te, state.m);
+        return { x0: Math.max(0.3, t), x1: 0.99, label: `Lots wait longer than they’re processed (above ${p1(t)})`, short: "Wait > processing" }; })(),
       series: [{ fn: wait, cls: "line" }], points,
       aria: `Queue time rises sharply as utilization approaches 100 percent. These settings: ${p1(cur.rho)} utilization, ${hfmt(cur.Wq)} hour queue time.`,
     });

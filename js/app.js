@@ -71,13 +71,18 @@ const inputs = {
     extraStepper: {
       label: "Cost of an extra stepper", unit: "$ per tool",
       value: 34e6, low: 7e6, high: 34e6,  // dry ArF [1]; range i-line to dry ArF
-      annualOperatingCost: null,         // MISSING: yearly running/maintenance cost of a 6th tool, if any
+      // Yearly operating cost: maintenance at 4% of purchase price (sourced range 3.75–6%), plus utilities and staffing.
+      // Maintenance follows the price entered on Explore, so a cheaper stepper also costs less to run.
+      operating: { maintenanceRate: 0.04, utilities: 175200, staffing: 300000 },
+      annualOperatingCost: 1835200,      // at the $34M baseline price
+      operatingSource: "Maintenance 4% of purchase price (sourced range 3.75–6%) + utilities (200 kW × 8,760 h × $0.10/kWh, an assumption) + staffing (about 2 people at $150K, a placeholder).",
       source: "Dry ArF ~$34M [1]: chosen by Isabella as the most verified and relevant cost. Range: i-line ~$7M to dry ArF ~$34M [1]. Excludes installation and qualification.",
     },
     reworkProject: {
       label: "Cost of a rework-reduction project", unit: "$ per project",
       value: 75000, low: 50000, high: 75000,  // Six Sigma worked examples [13]
-      annualOperatingCost: null,             // MISSING: yearly cost to keep the improvement running, if any
+      annualOperatingCost: 10000,            // control-chart monitoring, audits and refresher training
+      operatingSource: "About 13% of the project cost per year for control-chart monitoring, periodic audits and refresher training. Team judgment; no published figure.",
       source: "$75,000 one-time: chosen by Isabella as the most supported value found ($50K–$75K examples [13]). A new resist would cost $2M–$5M [17].",
     },
   },
@@ -116,6 +121,9 @@ const yearsFmt = y => y == null ? "—" : !Number.isFinite(y) ? "Never"
   : y < 1 / 12 ? `${fmt(y * 52.14, 2)} weeks` : y < 1 ? `${fmt(y * 12, 3)} months` : `${fmt(y, 3)} years`;
 const ordinal = n => n + (["th", "st", "nd", "rd"][((n % 100) - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
 const reworkStep = inputs.steps.find(s => s.reworkProb != null);
+// Yearly operating cost of each fix. The stepper's maintenance scales with its price.
+const stepperOpex = price => { const o = inputs.costs.extraStepper.operating; return price == null ? 0 : o.maintenanceRate * price + o.utilities + o.staffing; };
+const projectOpex = () => inputs.costs.reworkProject.annualOperatingCost || 0;
 // The gold dot marks the current inputs on the chart and in its legend.
 const WAFER_KEY = `<span class="key-here"></span>`;
 // Labels for the ends of each slider and its data-value tick.
@@ -323,18 +331,18 @@ function renderExplore() {
   // Payback for each fix, starting from these settings. The winner gets a tag, nothing else.
   const target = inputs.scenarios.reworkTarget.value;
   const add = runWith({ m: state.m + inputs.scenarios.addSteppers });
-  const eAdd = Calc.fixEconomics(cur, add, state.stepperCost, state.waitCost, 5, inputs.costs.extraStepper.annualOperatingCost || 0);
+  const eAdd = Calc.fixEconomics(cur, add, state.stepperCost, state.waitCost, 5, stepperOpex(state.stepperCost));
   const why = { "current-unstable": "Over capacity now", "fix-unstable": "Still over capacity",
     "no-wait-cost": "Enter the holding cost rate", "no-fix-cost": "Enter the cost of the fix" };
   const cut = target == null ? null : runWith({ reworkProb: target });
-  const eCut = cut && Calc.fixEconomics(cur, cut, state.projectCost, state.waitCost, 5, inputs.costs.reworkProject.annualOperatingCost || 0);
+  const eCut = cut && Calc.fixEconomics(cur, cut, state.projectCost, state.waitCost, 5, projectOpex());
   const bestFix = eCut && eAdd.status === "ok" && eCut.status === "ok"
     ? (eAdd.paybackYears <= eCut.paybackYears ? "add" : "cut") : null;
   const line = (key, title, change, e, extra) => `
     <div class="payback-row">
       <div><strong>${title}</strong>${bestFix === key ? ` <span class="label-tag">Pays back sooner</span>` : ""}<span>${change}</span></div>
       <div class="payback-value">${e.status === "ok" ? yearsFmt(e.paybackYears) : `<span class="muted">${why[e.status]}</span>`}</div>
-      ${e.status === "ok" ? `<p class="muted">Saves ${money(e.annualSavings)}/yr${extra}</p>` : ""}
+      ${e.status === "ok" ? `<p class="muted">${e.annualSavings > 0 ? `Saves ${money(e.annualSavings)}/yr after operating costs` : `Operating cost exceeds savings by ${money(-e.annualSavings)}/yr`}${extra}</p>` : ""}
     </div>`;
   let html = line("add", "Add a stepper", `${state.m} → ${state.m + inputs.scenarios.addSteppers} · ${money(state.stepperCost)}`, eAdd,
     add.stable ? ` · queue time ${hfmt(add.Wq)} h` : "");
@@ -458,10 +466,8 @@ function placeholderItems() {
   }
   for (const c of Object.values(inputs.costs || {})) items.push([`${c.label} (baseline)`, c.value, c.unit, c.source]);
   items.push(["Target rework rate, 072_Litho", inputs.scenarios.reworkTarget.value, "%", inputs.scenarios.reworkTarget.source]);
-  items.push(["Yearly operating cost of the extra stepper", inputs.costs.extraStepper.annualOperatingCost, "$ per year",
-    inputs.costs.extraStepper.annualOperatingCost != null ? "Team" : ""]);
-  items.push(["Yearly operating cost of the rework project", inputs.costs.reworkProject.annualOperatingCost, "$ per year",
-    inputs.costs.reworkProject.annualOperatingCost != null ? "Team" : ""]);
+  items.push(["Yearly operating cost of the extra stepper", inputs.costs.extraStepper.annualOperatingCost, "$ per year", inputs.costs.extraStepper.operatingSource]);
+  items.push(["Yearly operating cost of the rework project", inputs.costs.reworkProject.annualOperatingCost, "$ per year", inputs.costs.reworkProject.operatingSource]);
   return items;
 }
 
@@ -565,6 +571,8 @@ function renderCosts() {
       <tbody>
         ${[c.waitingPerLotHour, c.extraStepper, c.reworkProject].map(x =>
           `<tr><td>${x.label} <span class="muted">(${x.unit})</span></td><td class="num">${money(x.value)}</td><td class="num">${rangeTxt(x)}</td><td class="src">${x.source}</td></tr>`).join("")}
+        <tr><td>Stepper operating cost <span class="muted">($ per year)</span></td><td class="num">${money(stepperOpex(c.extraStepper.value))}</td><td class="num">${money(0.0375 * c.extraStepper.value + c.extraStepper.operating.utilities + c.extraStepper.operating.staffing)} – ${money(0.06 * c.extraStepper.value + c.extraStepper.operating.utilities + c.extraStepper.operating.staffing)}</td><td class="src">${c.extraStepper.operatingSource}</td></tr>
+        <tr><td>Rework project operating cost <span class="muted">($ per year)</span></td><td class="num">${money(c.reworkProject.annualOperatingCost)}</td><td class="num">—</td><td class="src">${c.reworkProject.operatingSource}</td></tr>
         <tr><td>Hours per year</td><td class="num">${Calc.HOURS_PER_YEAR.toLocaleString("en-US")}</td><td class="num">—</td><td class="src">The SMT2020 fab runs around the clock (H = 365 × 24 in the Detailed Calculations).</td></tr>
       </tbody>
     </table>`;
@@ -584,10 +592,10 @@ function renderScenarios() {
   const list = [
     { key: "current", title: "No change", sub: `${state.m} steppers`, whatIf: sliderSettings() },
     { key: "add", title: "Add a stepper", sub: `${state.m} → ${mNew} steppers`, whatIf: sliderSettings({ m: mNew }),
-      cost: state.stepperCost, op: inputs.costs.extraStepper.annualOperatingCost },
+      cost: state.stepperCost, op: stepperOpex(state.stepperCost) },
   ];
   if (target != null) list.push({ key: "cut", title: "Cut rework", sub: `${stepName} ${p1(fromRate)} → ${p1(target)}`,
-    whatIf: sliderSettings({ reworkProb: target }), cost: state.projectCost, op: inputs.costs.reworkProject.annualOperatingCost });
+    whatIf: sliderSettings({ reworkProb: target }), cost: state.projectCost, op: projectOpex() });
   const cols = Calc.runScenarios(inputs, list);
   const cur = cols[0].result;
   for (const c of cols.slice(1)) {
@@ -609,9 +617,10 @@ function renderScenarios() {
     ["Queue time", c => `${hfmt(c.result.Wq)} h`, c => rel(c.result.Wq, cur.Wq)],
     ["WIP in queue", c => `${wipFmt(c.result.Lq)} lots`, c => rel(c.result.Lq, cur.Lq)],
     ["Holding cost / yr", c => money(yearly(c)), c => rel(yearly(c), yearly(cols[0]))],
-    ["Savings / yr", c => c.econ ? (c.econ.status === "ok" ? money(c.econ.annualSavings) : "—") : "", null],
+    ["Operating cost / yr", c => c.econ ? money(c.op) : "", null],
+    ["Net savings / yr", c => c.econ ? (c.econ.status === "ok" ? money(c.econ.annualSavings) : "—") : "", null],
     ["One-time cost", c => c.econ ? money(c.cost) : "", null],
-    [inputs.costs.extraStepper.annualOperatingCost == null ? "Payback, pre-opex" : "Payback",
+    ["Payback",
       c => !c.econ ? "" : c.econ.status === "ok" ? yearsFmt(c.econ.paybackYears) : `<span class="reason">${why[c.econ.status]}</span>`, null],
   ];
   const cell = (c, f, df) => {
@@ -634,16 +643,17 @@ function renderScenarios() {
   if (!cur.stable) {
     lines.push(`${state.m} steppers at ${p1(cur.rho)} utilization: over capacity. ${add.result.stable ? `A ${ordinal(mNew)} stepper brings it back under.` : "One more stepper isn’t enough."}`);
   } else {
-    lines.push(`A ${ordinal(mNew)} stepper cuts queue time ${rel(add.result.Wq, cur.Wq).replace("−", "")} (${hfmt(cur.Wq)} → <strong>${hfmt(add.result.Wq)} h</strong>)${add.econ.status === "ok" ? ` and pays back in <strong>${yearsFmt(add.econ.paybackYears)}</strong>` : ""}.`);
+    lines.push(`A ${ordinal(mNew)} stepper cuts queue time ${rel(add.result.Wq, cur.Wq).replace("−", "")} (${hfmt(cur.Wq)} → <strong>${hfmt(add.result.Wq)} h</strong>)${add.econ.status !== "ok" ? ""
+      : Number.isFinite(add.econ.paybackYears) ? ` and pays back in <strong>${yearsFmt(add.econ.paybackYears)}</strong>`
+      : `, but its ${money(add.op)}/yr operating cost is more than the holding cost it saves, so it <strong>never pays back</strong>`}.`);
     if (cutC?.pending) lines.push("Rework scenario: target rework rate not configured.");
     else if (atTarget) lines.push(`Rework is already at the ${p1(target)} target.`);
     else if (cutC) lines.push(`Cutting rework to ${p1(target)} only reaches ${hfmt(cutC.result.Wq)} h${cutC.econ.status !== "ok" ? ""
       : best === "cut" ? `, but pays back sooner: <strong>${yearsFmt(cutC.econ.paybackYears)}</strong>`
       : ` and takes <strong>${yearsFmt(cutC.econ.paybackYears)}</strong> to pay back`}.`);
   }
-  const opexMissing = inputs.costs.extraStepper.annualOperatingCost == null || inputs.costs.reworkProject.annualOperatingCost == null;
   $("scenario-summary").innerHTML = lines.map(l => `<p>${l}</p>`).join("") +
-    `<p class="muted small">Limits: holding cost only, so lost output isn’t counted${opexMissing ? "; paybacks are pre-opex until operating costs are provided" : ""}. <a href="#check">All assumptions</a></p>`;
+    `<p class="muted small">Limits: holding cost only, so lost output isn’t counted; operating costs are estimates. <a href="#check">All assumptions</a></p>`;
 }
 
 /* ---------- Validation: sanity checks against theory, and the model's limits (baseline) ---------- */
@@ -655,7 +665,7 @@ const LIMITS = [
   "Batching and setups are not modeled: lithography processes one lot at a time, and the dataset has no setup times.",
   "Sakasegawa is an approximation, most accurate at high utilization. Next step: validate against an SMT2020 simulation run.",
   "Holding cost only: lost output at a near-bottleneck is not included, so the stepper’s value is understated.",
-  "Yearly operating costs for both fixes are still pending, so paybacks are pre-opex.",
+  "Operating costs are estimates: stepper maintenance at 4% of price is sourced (range 3.75–6%), utilities and staffing are assumptions, and the rework upkeep is team judgment.",
   "Rework only returns lots to Step 65, so cutting it changes this tool group’s load very little.",
 ];
 

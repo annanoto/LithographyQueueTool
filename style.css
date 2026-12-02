@@ -1,10 +1,3 @@
-/*
-  Color scheme: the group palette (#161d1e, #f3f3f3, #cccccc, #999999, #666666,
-  #03515f, #95b9ac, #97d6dd, #bb963d, #995656). White is used for panels only.
-  Built to project well: light page, dark high-contrast text, large type, sturdy lines.
-  Teal carries headings and interface accents. Gold marks the result that matters (graphics only:
-  gold text is too faint on a light background). Muted red is for warnings and failed checks.
-*/
 :root {
   --bg: #f3f3f3;
   --panel: #ffffff;
@@ -55,7 +48,7 @@ h2 { margin: 0 0 1rem; font-size: 1.3rem; font-weight: 700; line-height: 1.25; c
 h3 { margin: 1.5rem 0 0.25rem; font-size: 1.1rem; }
 .muted { color: var(--ink-soft); font-size: 0.95rem; }
 
-/* A short note directly under a panel heading sits close to it, with room before the table */
+/* note directly under a panel, heading sits close to it, with room before the table */
 .panel > h2 + .muted { margin: -0.6rem 0 0.75rem; }
 
 /* Key results band */
@@ -96,7 +89,7 @@ h3 { margin: 1.5rem 0 0.25rem; font-size: 1.1rem; }
 .route li:last-child::before { background: var(--gold); color: var(--ink); }
 .route li:not(:last-child)::after { content: ""; position: absolute; left: 1.03rem; top: 2.1rem; bottom: -0.9rem; border-left: 2px solid var(--sage); }
 .route h3 { margin: 0; font-size: 1.05rem; font-weight: 700; display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-/* The Downtime value holds two numbers (A and ce²), so let it wrap between them on narrow panels */
+/* Downtime value holds two numbers (A and ce²), let it wrap between them on narrow panels */
 .route h3 span { font-weight: 800; white-space: normal; text-align: right; }
 .route p { margin: 0.1rem 0 0; color: var(--ink-soft); font-size: 0.95rem; line-height: 1.4; }
 
@@ -110,7 +103,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .num { text-align: right; }
 td.sym { color: var(--ink-soft); }
 
-/* The steps table has 12 columns: wrap the headers so it stays readable before it has to scroll */
+/* steps table has 12 columns: wrap the headers so it stays readable before it has to scroll */
 #steps thead th { white-space: normal; vertical-align: bottom; min-width: 5.5rem; }
 
 /* Data to collect: sources are long, so they wrap; status uses the same pass/fail colors as the self-checks */
@@ -132,7 +125,7 @@ pre { white-space: pre-wrap; font-family: inherit; background: var(--red-tint); 
 footer { padding-block: 2rem 2.5rem; }
 footer p { margin: 0 0 0.2rem; }
 
-/* Narrow screens */
+/* Narrow screens/Phones */
 @media (max-width: 60rem) {
   .pair { grid-template-columns: 1fr; }
 }
@@ -141,7 +134,7 @@ footer p { margin: 0 0 0.2rem; }
 [hidden] { display: none !important; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Tabs stay at the top while scrolling, so any page is one click away */
+/* Tabs stay at the top while scrolling */
 .tabs { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule); }
 .tabs-inner { max-width: 78rem; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); display: flex; gap: 0.25rem; overflow-x: auto; }
 .tabs a {
@@ -154,7 +147,7 @@ footer p { margin: 0 0 0.2rem; }
 .page { display: grid; gap: 1.25rem; }
 a { color: var(--ink); font-weight: 600; }
 
-/* The one-sentence answer at the top of a page */
+/* The one-sentence answer summary at the top of a page */
 .answer { margin: 0; background: var(--panel); border: 1px solid var(--rule);
   border-radius: var(--radius); padding: 0.85rem 1.1rem; font-size: 1.05rem; line-height: 1.5; }
 .answer .label-tag { margin-right: 0.4rem; vertical-align: 0.1em; }
@@ -162,14 +155,14 @@ a { color: var(--ink); font-weight: 600; }
 .warn-text { color: var(--fail); font-weight: 700; }
 .was { margin: 0.35rem 0 0; font-size: 0.9rem; color: var(--ink-soft); }
 
-/* ---------- Costs ---------- */
+/* Costs */
 .worked-steps { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.9rem; }
 .worked-steps span { display: block; font-weight: 700; }
 .worked-steps code { display: inline-block; margin-top: 0.2rem; font-weight: 500; white-space: normal; }
 .limits { margin: 0.75rem 0 0; }
 #cost-assumptions td.src { min-width: 22rem; }
 
-/* ---------- Explore: sliders beside results ---------- */
+/* Explore: sliders beside results */
 .explore { display: grid; grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
 .controls { position: sticky; top: 4.25rem; }
 .controls-sub { margin: 1.5rem 0 0.75rem; padding-top: 1rem; border-top: 2px solid var(--rule); color: var(--teal); }
@@ -223,17 +216,17 @@ input[aria-invalid] { border-color: var(--red); }
 .payback-value .muted { font-size: 0.95rem; font-weight: 600; }
 .small { font-size: 0.85rem; margin: 0.75rem 0 0; }
 
-/* ---------- Scenarios ---------- */
+/* Scenarios */
 .label-tag { display: inline-block; padding: 0.05rem 0.4rem; font-size: 0.75rem; font-weight: 700; line-height: 1.5;
   color: var(--teal); border: 1.5px solid var(--teal); border-radius: 3px; text-transform: uppercase; letter-spacing: 0.05em; }
 .label-tag.bad { color: var(--red); border-color: var(--red); }
 #cost-range tr.in-use td { background: var(--cyan-tint); font-weight: 700; }
 .in-use-label { margin-left: 0.5rem; vertical-align: 0.1em; }
 
-/* ---------- Narrow screens ---------- */
+/* Narrow screens/Phones */
 @media (max-width: 64rem) {
 }
-/* Narrow windows and phones: numbers first, then sliders right above the chart */
+/* Narrow windows/Phones: numbers first, then sliders right above the chart */
 @media (max-width: 56rem) {
   .results .pair { grid-template-columns: 1fr; }
   .explore { display: flex; flex-direction: column; align-items: stretch; }
@@ -255,14 +248,14 @@ input[aria-invalid] { border-color: var(--red); }
 #comparison > .muted { margin: 0.75rem 0 0; white-space: normal; }
 #check-summary { margin-bottom: 0.75rem; }
 
-/* ---------- Header mark ---------- */
+/* Header mark */
 h1 { display: flex; align-items: center; gap: 0.6rem; }
 .mark { width: 0.95em; height: 0.95em; flex: none; color: var(--bg); }
 .mark .mark-die { fill: var(--gold); }
 
 footer a { color: var(--teal); }
 
-/* ---------- Calculation chain: name, equation, value ---------- */
+/* Calculation chain: name, equation, value */
 .chain { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 0.45rem 2.5rem; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .chain li { counter-increment: step; display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 0.75rem;
   padding-bottom: 0.45rem; border-bottom: 1px dashed var(--rule); }
@@ -274,13 +267,13 @@ footer a { color: var(--teal); }
 .chain sub, .chain sup { font-size: 0.7em; }
 
 
-/* ---------- Validation extras ---------- */
+/* Validation extras */
 td.wrap { white-space: normal; }
 #ov-checks td { vertical-align: top; }
 #ov-checks td:last-child { width: 4rem; }
 .limits-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.4rem; }
 
-/* ---------- Scenarios summary: insights, value, limits ---------- */
+/* Scenarios summary: insights, value, limits */
 .summary h2 { margin-bottom: 0.75rem; }
 .summary-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1.5rem; }
 .summary-grid h3 { margin: 0 0 0.4rem; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
@@ -292,18 +285,18 @@ td.wrap { white-space: normal; }
 .value-list dd { margin: 0; }
 @media (max-width: 64rem) { .summary-grid { grid-template-columns: 1fr; } }
 
-/* ---------- Engineering typography: monospace for numbers, equations and inputs ---------- */
+/* Engineering typography: monospace for numbers, equations and inputs */
 .readout dd, .field output, input[type="number"], .payback-value, .scenario dd, .scenario .worked,
 .chain .eq, .chain .val, .worked-steps code, .chart .tick, .chart .here-label, td.num {
   font-family: "IBM Plex Mono", monospace;
 }
 .readout dd { letter-spacing: -0.01em; }
 
-/* ---------- Heading metadata: what exactly this panel shows ---------- */
+/* Heading metadata: what exactly this panel shows */
 h2 .meta { margin-left: 0.6rem; font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; font-weight: 500;
   color: var(--ink-soft); letter-spacing: 0; vertical-align: 0.15em; }
 
-/* ---------- Status line under the tabs, shared by every page ---------- */
+/* Status line under the tabs, shared by every page */
 .status-bar { background: var(--panel); border-bottom: 1px solid var(--rule); }
 .status-inner { max-width: 78rem; margin-inline: auto; padding: 0.45rem clamp(1rem, 3vw, 2rem); display: flex; gap: 0.75rem;
   align-items: baseline; font-size: 0.85rem; color: var(--ink-soft); }
@@ -311,20 +304,20 @@ h2 .meta { margin-left: 0.6rem; font-family: "IBM Plex Mono", monospace; font-si
 .status-key.modified { color: var(--teal); }
 .link-button { font: inherit; font-weight: 700; color: var(--teal); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 
-/* ---------- Cost inputs with the unit inside the field ---------- */
+/* Cost inputs with the unit inside the field */
 .unit-field { display: flex; margin-top: 0.35rem; }
 .unit-field input[type="number"] { margin-top: 0; border-radius: var(--radius) 0 0 var(--radius); min-width: 0; }
 .unit-suffix { display: flex; align-items: center; padding: 0 0.6rem; font-family: "IBM Plex Mono", monospace; font-size: 0.85rem;
   color: var(--ink-soft); background: var(--bg); border: 2px solid var(--rule); border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; white-space: nowrap; }
 
-/* ---------- Slider scale: min and max at the ends, a tick at the data value ---------- */
+/* Slider scale: min and max at the ends, a tick at the data value */
 .range-scale { position: relative; display: flex; justify-content: space-between; margin-top: 0.05rem;
   font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; color: var(--ink-soft); }
 .range-mark { position: absolute; top: -0.5rem; width: 2px; height: 7px; background: var(--ink); transform: translateX(-1px); }
 .hint:empty { display: none; }
 .inputs-note { margin: -0.6rem 0 0.9rem; }
 
-/* ---------- Scenario comparison table ---------- */
+/* Scenario comparison table */
 .conclusion p { margin: 0 0 0.3rem; font-size: 1.05rem; }
 .conclusion p.small { margin-top: 0.4rem; font-size: 0.85rem; }
 .compare th { vertical-align: bottom; }
@@ -337,7 +330,7 @@ h2 .meta { margin-left: 0.6rem; font-family: "IBM Plex Mono", monospace; font-si
 
 footer .version { font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; }
 
-/* ---------- Headline numbers fit their cell ---------- */
+/* Headline numbers fit their cell */
 /* app.js (fitReadout) shrinks all five numbers together, only as far as the longest one on screen needs,
    so values such as $2,543,804 never get cut off at any window size or zoom. */
 .readout > div { container-type: inline-size; }
@@ -346,7 +339,7 @@ footer .version { font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; }
 /* In a very narrow cell (phones at high zoom), the unit moves under the number instead of overflowing. */
 @container (max-width: 8rem) { .results .readout dd small { display: block; margin-left: 0; } }
 
-/* ---------- Phone layout fix ---------- */
+/* Phone layout */
 /* Grid and flex children default to the width of their widest content, so one wide table widened the
    whole page on phones. Letting them shrink keeps each page to the screen; wide tables scroll inside their panel. */
 main, .page { grid-template-columns: minmax(0, 1fr); }
@@ -361,9 +354,9 @@ main, .page { grid-template-columns: minmax(0, 1fr); }
   .chain .val { text-align: left; }
 }
 
-/* ---------- Wide screens (laptops and projectors at normal zoom) ---------- */
+/* Wide screens (laptops and projectors at normal zoom) */
 /* Use the width instead of stacking: Payback and the chart sit side by side, so the banner, headline numbers,
-   payback and chart all fit on one screen during a demo. The inputs panel scrolls on its own if it is taller than the window. */
+   payback and chart all fit on one screen during a demo. The inputs panel scrolls on its own (app.js sets its height). */
 @media (min-width: 93rem) {
   .top, main, footer, .tabs-inner, .status-inner { max-width: 120rem; }
   .top { padding-top: 0.5rem; padding-bottom: 0.5rem; }
@@ -371,7 +364,7 @@ main, .page { grid-template-columns: minmax(0, 1fr); }
   .lede-source { display: inline; margin-left: 0.3rem; }
   main { padding-top: 0.9rem; gap: 1rem; }
   .explore { grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr); gap: 1rem; }
-  .controls { overflow-y: auto; overscroll-behavior: contain; }   /* max-height set in app.js to fit the window */
+  .controls { overflow-y: auto; overscroll-behavior: contain; }
   .results { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 1rem; align-items: start; }
   .results > #answer, .results > #readout, .results > .panel:last-child { grid-column: 1 / -1; }
   .results .panel { padding: 1rem 1.25rem; }

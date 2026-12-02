@@ -357,7 +357,7 @@ main, .page { grid-template-columns: minmax(0, 1fr); }
 /* Wide screens (laptops and projectors at normal zoom) */
 /* Use the width instead of stacking: Payback and the chart sit side by side, so the banner, headline numbers,
    payback and chart all fit on one screen during a demo. The inputs panel scrolls on its own (app.js sets its height). */
-@media (min-width: 93rem) {
+@media (min-width: 84rem) {
   .top, main, footer, .tabs-inner, .status-inner { max-width: 120rem; }
   .top { padding-top: 0.5rem; padding-bottom: 0.5rem; }
   .lede { font-size: 0.9rem; }
@@ -370,6 +370,11 @@ main, .page { grid-template-columns: minmax(0, 1fr); }
   .results .panel { padding: 1rem 1.25rem; }
   .payback-list { grid-template-columns: 1fr; }
   .payback-row + .payback-row { border-left: 0; padding-left: 0; margin-left: 0; border-top: 1px solid var(--rule); padding-top: 0.75rem; margin-top: 0.75rem; }
-  .compare th, .compare td { padding-top: 0.4rem; padding-bottom: 0.4rem; }
-  #page-scenarios .panel { padding: 1rem 1.25rem; }
+  .compare th, .compare td { padding-top: 0.28rem; padding-bottom: 0.28rem; }
+  #page-scenarios .panel { padding: 0.85rem 1.25rem; }
+  #page-scenarios .panel h2 { margin-bottom: 0.6rem; }
+  .conclusion p { font-size: 0.98rem; margin-bottom: 0.15rem; }
+  .tabs a { padding-top: 0.55rem; padding-bottom: 0.45rem; }
+  .status-inner { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+  .top { padding-top: 0.4rem; padding-bottom: 0.4rem; }
 }

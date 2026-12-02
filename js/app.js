@@ -185,7 +185,7 @@ function niceStep(range) {
 function lineChart(o) {
   const W = Math.round(Math.max(320, Math.min(o.width || 720, 900)));
   const narrow = W < 520;
-  const H = narrow ? 290 : 350, M = { l: 60, r: 20, t: 40, b: 56 };
+  const H = o.height || (narrow ? 290 : 350), M = { l: 60, r: 20, t: 40, b: 56 };
   const X = x => M.l + (x - o.xMin) / (o.xMax - o.xMin) * (W - M.l - M.r);
 
   // Sample each series once; the y range comes from the samples and the points.
@@ -328,6 +328,7 @@ function renderExplore() {
   el.innerHTML = (cur.stable ? "" : `<p class="warn">Utilization is ${p1(cur.rho)}. At 100% or more the queue grows without limit, so there is no average queue time.</p>`) +
     lineChart({
       width: el.clientWidth, xMin: 0.3, xMax: 0.99, yCapAt: 0.95,
+      height: window.matchMedia("(min-width: 93rem)").matches ? 300 : undefined,   // shorter beside Payback on wide screens
       xTicks: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], xTicksNarrow: [0.3, 0.5, 0.7, 0.9], xFmt: x => `${Math.round(x * 100)}%`,
       xLabel: "Utilization ρ", yLabel: "Queue time Wq (h)",
       zone: (() => { const t = waitEqualsProcessUtil(state.caSq, cur.ceSq, cur.te, state.m);
@@ -764,6 +765,18 @@ document.addEventListener("DOMContentLoaded", () => {
   $("reset").addEventListener("click", resetAll);
   $("status-reset").addEventListener("click", resetAll);
   safeRenderExplore();   // fills Explore and Scenarios, whichever tab the page opens on
+  // On wide screens the inputs panel fits the visible window and scrolls on its own, so the page itself doesn't have to.
+  const sizeControls = () => {
+    const el = document.querySelector(".controls");
+    if (!el) return;
+    if (!window.matchMedia("(min-width: 93rem)").matches) { el.style.maxHeight = ""; return; }
+    const top = Math.max(el.getBoundingClientRect().top, 0);
+    el.style.maxHeight = `${Math.max(240, window.innerHeight - top - 12)}px`;
+  };
+  sizeControls();
+  window.addEventListener("resize", sizeControls);
+  window.addEventListener("scroll", sizeControls, { passive: true });
+  window.addEventListener("hashchange", () => setTimeout(sizeControls, 0));
   // Refit the headline numbers when the strip changes size (window resize, browser zoom) and once the fonts load.
   if (window.ResizeObserver) {
     let raf = 0;

@@ -328,7 +328,7 @@ function renderExplore() {
   el.innerHTML = (cur.stable ? "" : `<p class="warn">Utilization is ${p1(cur.rho)}. At 100% or more the queue grows without limit, so there is no average queue time.</p>`) +
     lineChart({
       width: el.clientWidth, xMin: 0.3, xMax: 0.99, yCapAt: 0.95,
-      height: window.matchMedia("(min-width: 93rem)").matches ? 300 : undefined,   // shorter beside Payback on wide screens
+      height: window.matchMedia("(min-width: 84rem)").matches ? (window.innerHeight < 800 ? 270 : 300) : undefined,   // shorter beside Payback on wide screens
       xTicks: [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], xTicksNarrow: [0.3, 0.5, 0.7, 0.9], xFmt: x => `${Math.round(x * 100)}%`,
       xLabel: "Utilization ρ", yLabel: "Queue time Wq (h)",
       zone: (() => { const t = waitEqualsProcessUtil(state.caSq, cur.ceSq, cur.te, state.m);
@@ -769,7 +769,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const sizeControls = () => {
     const el = document.querySelector(".controls");
     if (!el) return;
-    if (!window.matchMedia("(min-width: 93rem)").matches) { el.style.maxHeight = ""; return; }
+    if (!window.matchMedia("(min-width: 84rem)").matches) { el.style.maxHeight = ""; return; }
     const top = Math.max(el.getBoundingClientRect().top, 0);
     el.style.maxHeight = `${Math.max(240, window.innerHeight - top - 12)}px`;
   };

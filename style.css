@@ -355,26 +355,49 @@ main, .page { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Wide screens (laptops and projectors at normal zoom) */
-/* Use the width instead of stacking: Payback and the chart sit side by side, so the banner, headline numbers,
-   payback and chart all fit on one screen during a demo. The inputs panel scrolls on its own (app.js sets its height). */
+/* Inputs sit in one row across the top, so nothing scrolls. Below them, the banner, headline numbers and payback
+   stack on the left beside the chart, and the payback box stretches to line up with the bottom of the chart. */
 @media (min-width: 84rem) {
   .top, main, footer, .tabs-inner, .status-inner { max-width: 120rem; }
-  .top { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .top { padding-top: 0.4rem; padding-bottom: 0.4rem; }
   .lede { font-size: 0.9rem; }
   .lede-source { display: inline; margin-left: 0.3rem; }
-  main { padding-top: 0.9rem; gap: 1rem; }
-  .explore { grid-template-columns: minmax(17rem, 21rem) minmax(0, 1fr); gap: 1rem; }
-  .controls { overflow-y: auto; overscroll-behavior: contain; }
-  .results { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 1rem; align-items: start; }
-  .results > #answer, .results > #readout, .results > .panel:last-child { grid-column: 1 / -1; }
-  .results .panel { padding: 1rem 1.25rem; }
+  .tabs a { padding-top: 0.55rem; padding-bottom: 0.45rem; }
+  .status-inner { padding-top: 0.3rem; padding-bottom: 0.3rem; }
+  main { padding-top: 0.8rem; gap: 0.8rem; }
+
+  /* Inputs: one row */
+  .explore { grid-template-columns: minmax(0, 1fr); gap: 0.8rem; }
+  .controls { position: static; display: grid; align-items: end; gap: 0 1rem; padding: 0.55rem 1rem 0.6rem;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr) minmax(0, 1.1fr) minmax(0, 1.15fr) minmax(0, 1.2fr) minmax(0, 0.9fr) minmax(0, 0.9fr) auto; }
+  .controls .field label, .controls .field-head label { font-size: 0.9rem; white-space: nowrap; }
+  .controls .field-head { gap: 0.5rem; }
+  .controls > h2, .controls > .inputs-note, .controls > .controls-sub { display: none; }
+  .controls .field { margin: 0; }
+  .controls .hint { display: none; }
+  .controls .field output { font-size: 1rem; }
+  .controls input[type="range"] { margin-top: 0.2rem; }
+  .controls .button { white-space: nowrap; }
+
+  /* Results: banner, numbers and payback on the left; the chart on the right; the calculation chain below */
+  .results { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0.8rem; }
+  .results > #answer { grid-column: 1; grid-row: 1; }
+  .results > #readout { grid-column: 1; grid-row: 2; }
+  .results > .panel:nth-of-type(1) { grid-column: 1; grid-row: 3; }
+  .results > .panel:nth-of-type(2) { grid-column: 2; grid-row: 1 / span 3; }
+  .results > .panel:nth-of-type(3) { grid-column: 1 / -1; grid-row: 4; }
+  .results .panel { padding: 0.85rem 1.1rem; }
+  .results .panel h2 { margin-bottom: 0.4rem; }
+  .results > #readout { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .results .readout > div { padding: 0.55rem 0.7rem 0.6rem; }
+  .results .readout dd small { display: inline; margin-left: 0.25rem; }   /* keep units beside the numbers */
+  .answer { padding: 0.6rem 0.9rem; font-size: 1rem; }
   .payback-list { grid-template-columns: 1fr; }
   .payback-row + .payback-row { border-left: 0; padding-left: 0; margin-left: 0; border-top: 1px solid var(--rule); padding-top: 0.75rem; margin-top: 0.75rem; }
+
+  /* Scenarios: compact rows so the whole table fits */
   .compare th, .compare td { padding-top: 0.28rem; padding-bottom: 0.28rem; }
   #page-scenarios .panel { padding: 0.85rem 1.25rem; }
   #page-scenarios .panel h2 { margin-bottom: 0.6rem; }
   .conclusion p { font-size: 0.98rem; margin-bottom: 0.15rem; }
-  .tabs a { padding-top: 0.55rem; padding-bottom: 0.45rem; }
-  .status-inner { padding-top: 0.3rem; padding-bottom: 0.3rem; }
-  .top { padding-top: 0.4rem; padding-bottom: 0.4rem; }
 }

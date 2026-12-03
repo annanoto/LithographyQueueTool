@@ -345,8 +345,10 @@ function renderExplore() {
   const why = { "current-unstable": "Over capacity now", "fix-unstable": "Still over capacity",
     "no-wait-cost": "Enter the holding cost rate", "no-fix-cost": "Enter the cost of the fix" };
   const cut = target == null ? null : runWith({ reworkProb: target });
-  const eCut = cut && Calc.fixEconomics(cur, cut, state.projectCost, state.waitCost, 5, projectOpex());
-  const bestFix = eCut && eAdd.status === "ok" && eCut.status === "ok"
+  const reworkAtTarget = target != null && state.reworkProb <= target + 1e-12;
+  const eCut = cut && !reworkAtTarget && Calc.fixEconomics(cur, cut, state.projectCost, state.waitCost, 5, projectOpex());
+  // Tag the fix that pays back sooner only when at least one of them actually pays back.
+  const bestFix = eCut && eAdd.status === "ok" && eCut.status === "ok" && Number.isFinite(Math.min(eAdd.paybackYears, eCut.paybackYears))
     ? (eAdd.paybackYears <= eCut.paybackYears ? "add" : "cut") : null;
   const line = (key, title, change, e, extra) => `
     <div class="payback-row">
@@ -359,6 +361,9 @@ function renderExplore() {
   if (target == null) {
     html += `<div class="payback-row"><div><strong>Cut rework</strong><span>Target rework rate not configured</span></div>
       <div class="payback-value"><span class="muted">—</span></div></div>`;
+  } else if (reworkAtTarget) {
+    html += `<div class="payback-row"><div><strong>Cut rework</strong><span>${p1(state.reworkProb)} · already at the ${p1(target)} target</span></div>
+      <div class="payback-value"><span class="muted">Already at target</span></div></div>`;
   } else {
     html += line("cut", "Cut rework", `${p1(state.reworkProb)} → ${p1(target)} · ${money(state.projectCost)}`, eCut,
       cut.stable ? ` · queue time ${hfmt(cut.Wq)} h` : "");
@@ -612,7 +617,8 @@ function renderScenarios() {
   }
   if (target == null) cols.push({ key: "cut", title: "Cut rework", sub: "Target rework rate not configured", pending: true });
   const fixes = cols.filter(c => c.econ && c.econ.status === "ok");
-  const best = fixes.length === 2 ? fixes.reduce((x, y) => (x.econ.paybackYears <= y.econ.paybackYears ? x : y)).key : null;
+  const best = fixes.length === 2 && fixes.some(f => Number.isFinite(f.econ.paybackYears))
+    ? fixes.reduce((x, y) => (x.econ.paybackYears <= y.econ.paybackYears ? x : y)).key : null;
 
   // Table: metrics as rows, scenarios as columns, change vs. current under each fix value.
   const minus = s => s.replace("-", "−");
